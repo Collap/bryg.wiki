@@ -1,12 +1,23 @@
-_This is a language reference for bryg v0.2, which is currently in **development**._
+_This is a language reference for bryg 0.2, which is currently in **development**._
 
-This reference explains the bryg template language for the JVM. The Java API will be explained on another page. 
+This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
+
+# Introduction
+
+Bryg is a statically typed language, similar to Java. The type system of bryg is essentially the same as Java's, but types can not be defined in bryg. The first time a template is loaded, the source is parsed with ANTLR and compiled with a custom compiler to JVM bytecode. 
+
+Bryg tries to infer types where it can, but due to the limitations of the JVM regarding generic types, this is not always possible. Where types are expected, a type can always be specified by the programmer, either for clarity or to ensure type safety. 
+
+Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template. 
+
+Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike.
 
 # Structure
 
 A bryg template is a source file (.bryg), which consists of zero or more input parameter declarations, followed by zero or more statements. Before the first statement, all input parameters must be declared.
 
 ## Input Parameters
+
 
 
 
