@@ -18,6 +18,8 @@ A bryg template is a source file (.bryg), which consists of zero or more input p
 
 ## Input Parameters
 
+    in String name
+
 
 
 
