@@ -58,11 +58,11 @@ The basic version features single quotes:
 
 There is no support for double quotes.
 
-You can also specify a literal until the end of the line:
+You can also specify a string literal until the end of the line:
 
     : Hello Bryg
 
-Note that all whitespaces before the first and after the last letter are trimmed, so the string in this example is equivalent to the string in the first example.
+Note that all whitespaces before the first and after the last letter are trimmed, so the string in this example is equivalent to the string in the first example. If you need to preserve whitespaces, use single quote strings.
 
 Multi-line strings are specified with the help of indentation:
 
