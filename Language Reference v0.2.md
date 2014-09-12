@@ -1,1 +1,1 @@
-_This is a language reference for bryg v0.2, which is currently in **development**_
+_This is a language reference for bryg v0.2, which is currently in **development**._
