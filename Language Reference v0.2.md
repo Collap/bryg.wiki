@@ -22,13 +22,13 @@ Input parameters must be declared with a type and an alphanumeric id:
 
     in String name
 
-The keyword `in` indicates a parameter. You can substitute that keyword with opt, to indicate an **optional** parameter:
+The keyword `in` indicates a parameter. You can substitute that keyword with `opt`, to indicate an **optional** parameter:
 
     opt String name
 
 Optional parameters are allowed to be `null`, while mandatory parameters are not. Note that `null` equals _not defined_ in the context of input parameters. 
 
-Primitive parameters (e.g. `int` or `float`) are defined as 
+Primitive parameters (e.g. `int` or `float`) may not be optional, since they can not be null. If you need optional ones, use their corresponding box types (e.g. `Integer` or `Float`).
 
 
 # Statements
