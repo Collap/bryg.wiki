@@ -2,6 +2,7 @@ _This is a language reference for bryg 0.2, which is currently in **development*
 
 This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
 
+
 # Introduction
 
 Bryg is a statically typed language, similar to Java. The type system of bryg is essentially the same as Java's, but types can not be defined in bryg. The first time a template is loaded, the source is parsed with ANTLR and compiled with a custom compiler to JVM bytecode. 
@@ -11,6 +12,7 @@ Bryg tries to infer types where it can, but due to the limitations of the JVM re
 Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template. 
 
 Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike.
+
 
 # Structure
 
@@ -33,9 +35,20 @@ Primitive parameters (e.g. `int` or `float`) may not be optional, since they can
 
 # Statements
 
+In other template languages, statements need to be indicated, while normal text can just be written down. Bryg is the exact opposite: Text needs to be indicated, while statements can be written without any special syntax. The difference is that every statement which contains an expression is printed out, unless the value is discarded. This makes it easy to print text, while it takes away the awkward syntax of other template languages.
+
 ## Strings
+
+
 
 ### Interpolation
 
-## Functions
+## Function Calls
+
+
+# Special Functions
+
+## HTML Functions
+
+## Discard
 
