@@ -35,7 +35,7 @@ Primitive parameters (e.g. `int` or `float`) may not be optional, since they can
 
 # Statements
 
-In other template languages, statements need to be indicated, while normal text can just be written down. Bryg is the exact opposite: Text needs to be indicated, while statements can be written without any special syntax. The difference is that every statement which contains an expression is printed out, unless the value is discarded. This makes it easy to print text, while it takes away the awkward syntax of other template languages.
+In other template languages, statements need to be indicated, while normal text can just be written down. Bryg is the exact opposite: Text needs to be indicated, while statements can be written without any special syntax. The difference to Java, for example, is that every statement which contains an expression is printed out, unless the value is discarded. This makes it easy to print text, while it takes away the awkward syntax of other template languages. 
 
 ## Strings
 
@@ -48,7 +48,9 @@ In other template languages, statements need to be indicated, while normal text 
 
 # Special Functions
 
-## HTML Functions
+## HTML Tags
+
+HTML tags are implemented as functions, since function calls can take a block of code.
 
 ## Discard
 
