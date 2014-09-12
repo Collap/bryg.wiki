@@ -1,1 +1,0 @@
-This will be a language reference for bryg v0.1.
