@@ -35,11 +35,45 @@ Primitive parameters (e.g. `int` or `float`) may not be optional, since they can
 
 # Statements
 
-In other template languages, statements need to be indicated, while normal text can just be written down. Bryg is the exact opposite: Text needs to be indicated, while statements can be written without any special syntax. The difference to Java, for example, is that every statement which contains an expression is printed out, unless the value is discarded. This makes it easy to print text, while it takes away the awkward syntax of other template languages. 
+In other template languages, statements need to be indicated, while normal text can just be written down. Bryg is the exact opposite: Text needs to be indicated, while statements can be written without any special syntax. The difference to Java, for example, is that every statement which contains an expression is printed out, unless the value is discarded. This makes it easy to print text, while it takes away the awkward syntax of other template languages.
+
+Statements are terminated by newlines.
+
+## Blocks
+
+A block is a list of one or more statements. A block is indicated by indentation:
+
+    html
+      head title: Hello Bryg
+      body
+        : Hello Bryg
 
 ## Strings
 
+Bryg features 3 ways to specify string literals.
 
+The basic version features single quotes:
+
+    'Hello Bryg'
+
+There is no support for double quotes.
+
+You can also specify a literal until the end of the line:
+
+    : Hello Bryg
+
+Note that all whitespaces before the first and after the last letter are trimmed, so the string in this example is equivalent to the string in the first example.
+
+Multi-line strings are specified with the help of indentation:
+
+    : 
+      This is the first line of the block string.
+          This text is indented.
+      More text.
+
+The colon must be followed by whitespaces and a newline, and the text itself must be indented, otherwise the block string is not valid. The indentation of the text is preserved, so the first (non-blank) line of the text determines the indentation baseline. In the example above, the second line of the text would be indented by 4 spaces, while the other two lines would not be indented.
+
+While they are called _block strings_, technically, they are no blocks. Instead, the lexer recognizes the colon and indentation, and pushes a string token.
 
 ### Interpolation
 
