@@ -1,3 +1,3 @@
-**Language References:**
+**Quick Links:**
 
-[Bryg 0.2](https://github.com/Collap/bryg/wiki/Language-Reference-v0.2)
+[Language Reference](https://github.com/Collap/bryg/wiki/Language-Reference)
