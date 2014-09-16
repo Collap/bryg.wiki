@@ -45,7 +45,7 @@ There are different kinds of statements, which have different purposes:
 
 * Blocks group statements.
 * Expressions have a return value, which can either be used by other statements or printed out. The following expressions are included in bryg:
-  * Literals (Strings and numbers)
+  * Literals
   * Operators
   * Type casts
   * Function calls
@@ -70,7 +70,9 @@ A block is a list of one or more statements. A block is indicated by indentation
       body
         : Hello Bryg
 
-## String Literals
+## Literals
+
+### Strings
 
 Bryg features 3 ways to specify string literals.
 
@@ -97,7 +99,7 @@ The colon must be followed by whitespaces and a newline, and the text itself mus
 
 While they are called _block strings_, technically, they are no blocks. Instead, the lexer recognizes the colon and indentation, and pushes a string token.
 
-### Interpolation
+#### Interpolation
 
 Expressions can be embedded into strings. It is important to distinguish between statements and expressions here: Only a single expression is allowed in an interpolation.
 
@@ -108,7 +110,13 @@ The example above prints the parameter `name`. Invoking the template with the na
 
     Hello Bryg!
 
-## Number Literals
+### Numbers
+
+### Null
+
+### Booleans
+
+The keywords `true` and `false` are 
 
 ## Operators
 
@@ -143,3 +151,36 @@ The example above prints the parameter `name`. Invoking the template with the na
 HTML tags are implemented as functions, since function calls can take a block of code.
 
 ## Discard
+
+
+# Lexical Characteristics
+
+## Keywords
+
+Bryg currently defines the following keywords:
+
+* and
+* each
+* else
+* false
+* if
+* in
+* is
+* mut
+* not
+* null
+* opt
+* or
+* true
+* val
+* while
+
+## Identifiers
+
+An identifier consists of alphanumeric characters. Underscores are **not** supported yet.
+
+Keywords supersede identifiers. If you need an identifier that equals a keyword, you can use backticks:
+
+    `and` = 42
+
+Backticks can also be used with non-keyword identifiers. This notation does **not** allow any special characters not supported by the normal identifier notation.
