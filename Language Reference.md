@@ -56,7 +56,7 @@ There are different kinds of statements, which have different purposes:
   * Each
   They are explained below.
 * Variable declarations allow to declare a variable.
-* Block function calls, which take a block as an additional parameter. Currently, only special functions can be called with a block.
+* Block function calls, which take a block as an additional parameter. Currently, only special functions can be called with a block, as Java does not support this feature and you can not declare functions in bryg. Calls to other bryg templates do not accept a block either.
 * Template fragment calls, which allow to call other templates from bryg.
 
 Each kind is explained in detail below.
