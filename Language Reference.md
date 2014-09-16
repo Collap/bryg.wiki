@@ -157,7 +157,7 @@ HTML tags are implemented as functions, since function calls can take a block of
 
 ## Keywords
 
-Bryg currently defines the following keywords:
+The following keywords are currently defined in bryg:
 
 * and
 * each
@@ -174,6 +174,8 @@ Bryg currently defines the following keywords:
 * true
 * val
 * while
+
+Before bryg is ready for production, keywords may be added or removed from the list. Keyword changes beyond that must lead to a new major version of bryg.
 
 ## Identifiers
 
