@@ -39,16 +39,27 @@ In other template languages, statements need to be indicated, while normal text 
 
 Statements are terminated by newlines.
 
-
 ## Kinds of Statements
 
 There are different kinds of statements, which have different purposes:
 
-* Blocks
-* Expressions have a return value, which can either be used by other statements or printed out. The following expressions are valid in bryg:
+* Blocks group statements.
+* Expressions have a return value, which can either be used by other statements or printed out. The following expressions are included in bryg:
   * Literals (Strings and numbers)
-  * 
-* Control flow
+  * Operators
+  * Type casts
+  * Function calls
+  * Variable expressions
+* The following control flow statements are defined:
+  * If-else
+  * While
+  * Each
+  They are explained below.
+* Variable declarations allow to declare a variable.
+* Block function calls, which take a block as an additional parameter. Currently, only special functions can be called with a block.
+* Template fragment calls, which allow to call other templates from bryg.
+
+Each kind is explained in detail below.
 
 ## Blocks
 
