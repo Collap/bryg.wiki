@@ -39,9 +39,16 @@ In other template languages, statements need to be indicated, while normal text 
 
 Statements are terminated by newlines.
 
-## Expressions
 
+## Kinds of Statements
 
+There are different kinds of statements, which have different purposes:
+
+* Blocks
+* Expressions have a return value, which can either be used by other statements or printed out. The following expressions are valid in bryg:
+  * Literals (Strings and numbers)
+  * 
+* Control flow
 
 ## Blocks
 
@@ -52,7 +59,7 @@ A block is a list of one or more statements. A block is indicated by indentation
       body
         : Hello Bryg
 
-## Strings
+## String Literals
 
 Bryg features 3 ways to specify string literals.
 
@@ -91,6 +98,7 @@ The example above prints the parameter `name`. Invoking the template with the na
     Hello Bryg!
 
 ## Function Calls
+
 
 
 # Special Functions
