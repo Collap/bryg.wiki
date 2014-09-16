@@ -108,7 +108,31 @@ The example above prints the parameter `name`. Invoking the template with the na
 
     Hello Bryg!
 
+## Number Literals
+
+## Operators
+
+## Type Casts
+
+## Variable Expressions
+
+## Control Flow Statements
+
+### If-else
+
+### While
+
+### Each
+
+## Variable Declarations
+
 ## Function Calls
+
+## Template Fragment Calls
+
+
+# Coercion
+
 
 
 
@@ -119,4 +143,3 @@ The example above prints the parameter `name`. Invoking the template with the na
 HTML tags are implemented as functions, since function calls can take a block of code.
 
 ## Discard
-
