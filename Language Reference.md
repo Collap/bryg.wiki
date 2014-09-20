@@ -133,7 +133,7 @@ Double literals have the type `double`:
 
     0.5
 
-There is no suffix, neither is it allowed to omit the fraction part of the number, even if it is 0.
+There is no suffix, neither is it allowed to omit the fraction part of the number.
 
 ### Null
 
