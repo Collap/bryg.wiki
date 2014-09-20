@@ -32,6 +32,14 @@ Optional parameters are allowed to be `null`, while mandatory parameters are not
 
 Primitive parameters (e.g. `int` or `float`) may not be optional, since they can not be null. If you need optional ones, use their corresponding box types (e.g. `Integer` or `Float`).
 
+## Scopes
+
+A scope determines the existence of a variable declaration.
+
+There is a global scope, which exists in the whole environment, hence across all templates. The template scope exists across the whole template and includes the input parameter variables. Local scopes range across blocks.
+
+Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope.
+
 
 # Statements
 
@@ -69,6 +77,8 @@ A block is a list of one or more statements. A block is indicated by indentation
       head title: Hello Bryg
       body
         : Hello Bryg
+
+Every block opens a new scope.
 
 ## Literals
 
