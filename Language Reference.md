@@ -112,11 +112,44 @@ The example above prints the parameter `name`. Invoking the template with the na
 
 ### Numbers
 
+Bryg currently supports integer, float and double literals.
+
+Integers are noted down in decimal form:
+
+    42
+
+There is currently no support for type suffixes, all integers are of the `int` type. This means that currently, integers above 2^31 - 1 can not be represented as a literal. This will be changed in future versions of bryg.
+
+Float literals have the type `float` and must have a `f` or `F` suffix:
+
+    0.5f
+    0.66F
+
+The fraction portion of a float literal may be omitted:
+
+    42f
+
+Double literals have the type `double`:
+
+    0.5
+
+There is no suffix, neither is it allowed to omit the fraction part of the number, even if it is 0.
+
 ### Null
+
+The literal `null` is a reference that points to an non-existent object:
+
+    mut Object a = null
+
+The type of `null` is `Object`.
 
 ### Booleans
 
-The keywords `true` and `false` are 
+The keywords `true` and `false` are boolean values:
+
+    mut flag = false
+
+Their type is `boolean`.
 
 ## Operators
 
