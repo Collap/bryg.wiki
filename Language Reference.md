@@ -570,13 +570,13 @@ _Currently, coercion is only implemented for binary operators, not for method an
 
 ## Primitive Types
 
+Boolean and character values are not subject to coercion. Byte and short count as integers.
+
 * If integer types differ, the values are promoted to long. _This is very much a work in progress._
 * If floating point types differ, the values are promoted to double.
 * A floating point value and an integer value are handled according to these rules:
   * Long values are always promoted to double values. If the floating point value is a float, it is promoted to double as well.
   * If the floating point value is a float, the integer value is promoted to float. Otherwise, both values are promoted to double.
-
-Boolean and character values are not subject to coercion. Byte and short count as integers.
 
 ### Boxing and Unboxing
 
