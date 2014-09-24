@@ -492,7 +492,7 @@ To allow the compiler to infer a type, you can initialize the variable directly.
 
 ## Access Expressions
 
-When invoking a method on or using a field of an object, you need to _access_ the object. They have the same syntax and semantics as their counterparts in Java:
+When invoking a method on or using a field of an object, you need to _access_ the object. Access expressions have the same syntax and semantics as their counterparts in Java:
 
     map.put (person.name, person)
     val size = map.size ()
