@@ -342,7 +342,7 @@ The value equality operator (`==`) checks whether two values are equal:
 
 Objects are compared according to the rules above. The value inequality operator (`!=`) is the same as `not (a == b)`.
 
-The referencial equality operator (`===`) checks whether to references are equal:
+The referencial equality operator (`===`) checks whether two references are equal:
 
     in Object a
     in Object b
