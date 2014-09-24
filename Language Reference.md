@@ -51,7 +51,9 @@ A scope determines the existence of a variable declaration.
 
 There is a global scope, which exists in the whole environment, hence across all templates. The template scope exists across the whole template and includes the input parameter variables. Local scopes range across blocks.
 
-Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope.
+Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope. 
+
+Variables overshadow functions when both were declared in the same scope. Otherwise, the normal rules apply.
 
 
 # Statements
@@ -427,7 +429,7 @@ This is the same for all control flow statements. When the statement takes a blo
     if flag
       statement
       
-Although control flow statements can take a statement, to simplify the explanation, we will speak about blocks in any context.
+Although control flow statements can take a statement, to simplify the explanation, we will speak about blocks in both contexts.
 
 ### If-else
 
@@ -571,10 +573,18 @@ If you want to call a template at a relative package path, you can use a dot rig
 
 HTML tags are implemented as functions. HTML tags that can have content (e.g. `body`), are implemented as block functions.
 
-Tags and arguments are supported according to the HTML5 specification. While 
+Tags and attributes are supported according to the HTML5 specification. While additional tags must be registered as special functions, invalid attributes merely cause a warning.
 
 ## Discard
 
+The `discard` function suppresses printing expression results:
+
+    mut i = 0
+    while i < 10
+      : Hi!
+      discard ++i
+
+In the example above, the index `i` would not be printed. Discards can be nested.
 
 # Lexical Characteristics
 
