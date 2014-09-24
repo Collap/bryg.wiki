@@ -2,6 +2,8 @@ _This is a language reference for bryg 0.2, which is currently in **development*
 
 This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
 
+The reader of this language reference is expected to know Java.
+
 
 # Introduction
 
@@ -12,6 +14,11 @@ Bryg tries to infer types where it can, but due to the limitations of the JVM re
 Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template. 
 
 Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike.
+
+
+# Environment
+
+TODO: Explain what an environment is, template names etc.
 
 
 # Structure
@@ -58,6 +65,7 @@ There are different kinds of statements, which have different purposes:
   * Type casts
   * Function calls
   * Variable expressions
+  * Access expressions
 * The following control flow statements are defined:
   * If-else
   * While
@@ -163,23 +171,387 @@ Their type is `boolean`.
 
 ## Operators
 
+Most operators are like their Java counterparts, so if you work with Java regularly (or any language similar to Java), you might only want to check how some operators differ from Java:
+
+* The `instanceof` operator has been renamed to `is`.
+* The `!`, `&&` and `||` operators have been renamed to `not`, `and` and `or`, respectively.
+* References are compared with `===` and `!==`, using the (value) equality operators `==` and `!=` on objects calls the `equals(Object o)` method of the **left operand**.
+
+All operators try coercion where applicable.
+
+### Parentheses
+
+Expressions may be grouped with parentheses to override the order of operations:
+
+    a * (b + c)
+    
+In the example above, `b + c` would be evaluated before `a * (...)`, although the precedence of a multiplication is higher than the precedence of an addition.
+
+### Order of Operations
+
+Operators are evaluated from left to right in the following order:
+
+* Postfix (`++`, `--`)
+* Prefix (`++`, `--`, `+`, `-`)
+* Unary Operator (`~`, `not`)
+* Multiplication/Division/Remainder (`*`, `/`, `%`)
+* Addition/Subtraction (`+`, `-`)
+* Shift (`<<`, `>>>`, `>>`)
+* Relational (`<=`, `>=`, `>`, `<`)
+* Type Test (`is`)
+* Value Equality (`==`, `!=`)
+* Referential Equality (`===`, `!==`)
+* Bitwise and (`&`)
+* Bitwise xor (`^`)
+* Bitwise or (`|`)
+* Logical and (`and`)
+* Logical or (`or`)
+* Assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>>=`, `>>=`)
+
+An assignment is evaluated from right to left, but does currently not return a value. 
+
+### Increment and Decrement
+
+The increment operators add 1 to a variable, the decrement operators subtract 1 from a variable. Only variables are currently supported, not fields.
+
+An increment or decrement operator can be used on variables with a number type.
+
+The postfix operators yield the value of the variable first and operate on it then, while the prefix operators follow the opposite order.
+
+    mut a = 5
+    a++         // Yields 5 (Return value before increment)
+    a--         // Yields 6 (Return value before decrement)
+    --a         // Yields 4 (Decrement before returning value)
+    ++a         // Yields 5 (Increment before returning value)
+    
+### Number prefixes
+
+The `+` prefix indicates that the number is positive, but technically it does nothing.
+
+The `-` prefix negates the numeric expression.
+
+### Arithmetic
+
+The addition operator (`+`) adds two numeric values together:
+
+    5 + 10      // Yields 15
+    
+The operator is overloaded to concatenate strings. If one of the two operands is a string, the other operand is converted to a string (internally, with the help of a `StringBuilder` object):
+    
+    'Hello, ' + name + '!'
+
+The substraction operator (`-`) subtracts the right numeric operand from the left numeric operand:
+
+    5 - 10      // Yields -5
+
+The multiplication operator (`*`) multiplies two numeric values:
+
+    5 * 10      // Yields 50
+    
+The division operator (`/`) divides the left numeric value by the right numeric value:
+
+    20 / 10     // Yields 2
+    5 / 10      // Yields 0, because all operands are integers, 
+                //   and the result is rounded down in this case.
+                
+The remainder operator (`%`) computes the remainder of the left operand when divided by the right operand:
+
+    5 % 10      // Yields 5
+    5 % 3       // Yields 2
+
+All arithmetic operands work like the corresponding JVM bytecode instructions.
+
+### Bitwise Operators
+
+The bitwise not (`~`) flips all bytes of an integer expression:
+
+    val a = 0
+    ~a          // Yields 0xFFFFFFFF
+    
+The bitwise and (`&`) applies the bitwise AND operation to two integers:
+
+    val a = 3
+    val b = 2
+    a & b       // Yields 0x00000002
+    
+The bitwise xor (`^`) applies the bitwise XOR operation to two integers:
+
+    val a = 3
+    val b = 2
+    a ^ b	    // Yields 0x00000001
+    
+The bitwise or (`|`) applies the bitwise OR operation to two integers:
+
+    val a = 1
+    val b = 2
+    a | b       // Yields 0x00000003
+    
+As bryg is a template language, these operators are probably not frequently used, but they are still included to provide powerful expressions, not streamline them where it is not necessary.
+
+### Shift Operators
+
+The left shift operator (`<<`) shifts the left integer operand to the left, by an amount determined by the right integer operand:
+
+    val a = 1
+    a << 2      // Yields 4
+    
+The right signed shift operator (`>>`) shifts the left integer operand to the right, by an amount determined by the right integer operand. Signed means that the sign of the integer is preserved:
+
+    val a = -16
+    a >> 2      // Yields -4
+    
+The right unsigned shift operator (`>>>`) shifts the left integer operand to the right, by an amount determined by the right integer operand. Unsigned means that the sign of the integer is not preserved, which is the contrast to the signed right shift operator:
+
+    val a = -16
+    a >>> 2     // Yields 1073741820
+
+All shift operations work according to the respective JVM bytecode instructions.
+
+### Relational Operators
+
+The less than or equals operator (`<=`) returns `true` if the left numeric operand is less than or equal the right numeric operand:
+
+    1 <= 4      // Yields true
+    
+The greater than or equals operator (`>=`) returns `true` if the left numeric operand is greater than or equal the right numeric operand:
+
+    1 >= 4      // Yields false
+    
+The greater than operator (`>`) returns `true` if the left numeric operand is greater than the right numeric operand:
+
+    1 > 4       // Yields false
+    
+The less than operator (`<`) returns `true` if the left numeric operand is less than the right numeric operand:
+
+    1 < 4       // Yields true
+    
+### Type Test
+
+The `is` operator does the same as the Java `instanceof` operator. It has not been implemented yet.
+
+### Equality
+
+There are two forms of equality:
+
+* Value equality compares two objects or primitives by value. For objects this means that they are compared with the `equals` method declared in the Java `Object` class. Primitive values are compared with their respective instructions.
+* Referencial equality can only apply to objects, because the references (stored in variables) of two objects are compared. Referencial equality is a stronger form of value equality, because it is guaranteed that the value of two objects is equal when both references point to the same object. Hence the _stronger_ syntax (Three characters instead of two).
+
+The value equality operator (`==`) checks whether two values are equal:
+
+    1 == 2      // Yields false
+
+Objects are compared according to the rules above. The value inequality operator (`!=`) is the same as `not (a == b)`.
+
+The referencial equality operator (`===`) checks whether to references are equal:
+
+    in Object a
+    in Object b
+    a === b     // Yields true if a and b have the same reference, otherwise false
+    
+The referencial inequality operator (`!==`) is the same as `not (a === b)`.
+
+### Logical Operators
+
+Logical operators are lexically keywords, in contrast to other operators. This was chosen to distinguish these operators further.
+
+The logical `not` flips a boolean expression:
+
+    mut flag = true
+    not flag        // Yields false
+    
+The logical `and` takes two boolean expressions:
+
+    true and false  // Yields false
+    
+The `and` operator does not evaluate the right expression if the left expression already yielded `false`.
+    
+The logical `or` takes two boolean expressions:
+
+    true or false   // Yields true
+
+The `or` operarator does not evaluate the right expression if the left expression already yielded `true`.
+    
+### Assignment
+
+The assignment operator (`=`) assigns the right operand to the left mutable variable or field:
+
+    a = 15
+    human.age = 55
+    
+Assignment operators can not be chained currently, because they do not yield a value. This technically disqualifies them as expressions, but the grammar clearly sees them as expressions. This is a formal issue that will be addressed, but the current state can be seen as working as intended, when not looking too closely.
+
+As listed above in the order of operations, there are a few operators that can be combined with an assignment. In general, 
+
+    a op= b 
+    
+is the same as
+
+    a = a op b
+    
+Thus `a += b` means
+
+    a = a + b
+    
+The following operators can be combined with an assignment in this way:
+
+* Arithmetic Operators (`+=`, `-=`, `*=`, `/=`, `%=`)
+* Bitwise Operators (`&=`, `|=`, `^=`)
+* Shift Operators (`<<=`, `>>>=`, `>>=`)
+
 ## Type Casts
 
-## Variable Expressions
+You can cast a value to a different type by using the following syntax:
+
+    (Type) value
+    
+Note that you do not need to manually cast a value if the compiler does that by coercion already.
+    
+You can, for example, cast a long value to an int (which is not covered by coercion):
+
+    (int) l
 
 ## Control Flow Statements
 
+The conditions and other information are usually enclosed in parentheses:
+
+    if (flag) statement
+    
+This is the same for all control flow statements. When the statement takes a block, however, the parentheses may be omitted:
+
+    if flag
+      statement
+      
+Although control flow statements can take a statement, to simplify the explanation, we will speak about blocks in any context.
+
 ### If-else
+
+An `if` takes a condition and executes its block _if_ the condition is `true`: 
+
+    if not dead
+      : Oh, thank god.
+
+Otherwise, an optional `else` block will be executed:
+
+    if unicornsExist
+      : Yay!
+    else
+      : Oww. :(
 
 ### While
 
+A `while` executes its block _while_ a condition is `true`:
+
+    while n > 1
+      n /= 2
+
 ### Each
+
+An `each` iterates an `Iterable` (A `List` or a `Map`, for example):
+
+    in List<Person> persons
+    each person in persons
+      person.alive = false
+       
+It is important to say that the element variable (in the example above `person`) is immutable and bound to the scope of the `each`.
+
+If the element type can not be inferred (which is due to the lack of generic type information at runtime), you need to specify the type:
+
+    each Boat boat in harbor.boats ()
+      boat.sink ()
+    
+The type can be specified at any time, and is then checked against the inferred type if possible.
+
+Arrays are currently not supported in bryg.
 
 ## Variable Declarations
 
+Variables need to be declared with either `mut`, which makes the variable mutable, or `val`, which makes the variable immutable. Only mutable variables' values can be changed:
+
+    val a = 0
+    mut b = 5
+    a += b      // Illegal, as a is immutable
+    b += a      // Legal, as b is mutable
+    
+However, if a variable with an object type is immutable, only the reference is immutable, non-final fields of the object can still be changed.
+
+A variable declaration needs a name, which must be a valid identifier. The variable is then declared in the current scope under said name.
+
+You can specify a type. This is necessary when a type can not be inferred from the expression, but specifying a type can also be beneficial to type safety, as the specified and inferred type are checked for compatibility, if both are available:
+
+    val Object obj = 0     // This throws an error, because int is not compatible with Object
+
+To allow the compiler to infer a type, you can initialize the variable directly. **Currently**, this is mandatory, as default values are not implemented yet. In the **future**, this will still be mandatory for immutable variables and variables with types that do not have a default value (such as objects without a 0-parameter constructor).
+
+## Access Expressions
+
+When invoking a method on or using a field of an object, you need to _access_ the object. They have the same syntax and semantics as their counterparts in Java:
+
+    map.put (person.name, person)
+    val size = map.size ()
+
+## Variable Expressions
+
+A variable declared in the scope can simply be accessed via its name:
+
+    val answer = 42
+    : The answer is \{answer}.
+
 ## Function Calls
 
-## Template Fragment Calls
+There are a few different forms of function calls:
+
+* Method calls are explained in the Access Expressions section.
+* Function calls call a function and possibly yield a value.
+* Block function calls are like function calls, but accept a block as a parameter.
+* Template fragment calls allow to call the `render` function of another template.
+
+### Function Calls
+
+Currently, only special functions can be called with bryg function calls. Java methods must be called with an access expression.
+
+Function calls in bryg are not required to have parentheses if they take no arguments:
+
+    br
+    
+In this example, `br` could be a variable or a function. If `br` is both a function and a variable, the variable supercedes the function.
+
+Arguments may be named, which is important in regards to _special functions_:
+
+    section(id 'content', class 'orange-box')
+    
+Note that the argument name and the argument are simply separated by a space. 
+
+Argument names are allowed to have hyphens:
+
+    meta(http-equiv 'Content-Type', content 'text/html; charset=UTF-8')
+    
+This is mandatory to support all HTML attributes, such as `http-equiv` and `data-*`.
+
+### Block Function Calls
+
+Bryg function calls may take a block as an argument:
+
+    section(id 'content')
+      b: Hi!
+          
+In the example above, both functions (`section`, `b`) take a block as an argument. Note that the `b` function call takes the block on the same line.
+
+### Template Fragment Calls
+
+Other templates in the same environment can be called with a template fragment call:
+
+    @functions.Iterate(name 'test', n 30)
+    
+The `@` is an indicator to the compiler that a template fragment follows. The `@` is followed by the full name of the template. All arguments must be named, but the order is not important. 
+
+Unnamed arguments are currently not supported, because of the way how templates are compiled. Since every template is compiled individually, and there is no meta information about the parameters, it is not possible to infer the name of a parameter from the order in the fragment call. This will be changed in the future, because the redundancy is very annoying.
+
+_The following feature is planned for v0.2, but not yet implemented:_
+
+If you want to call a template at a relative package path, you can use a dot right after the `@`. For example, we might have templates called `app.App`, `app.Test` and `app.example.Wall`. You can call the last two from `app.App` like this:
+
+    @.Test()
+    @.example.Wall()
 
 
 # Coercion
@@ -191,7 +563,9 @@ Their type is `boolean`.
 
 ## HTML Tags
 
-HTML tags are implemented as functions, since function calls can take a block of code.
+HTML tags are implemented as functions. HTML tags that can have content (e.g. `body`), are implemented as block functions.
+
+Tags and arguments are supported according to the HTML5 specification. While 
 
 ## Discard
 
