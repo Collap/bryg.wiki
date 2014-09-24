@@ -18,7 +18,13 @@ Bryg is mainly a template language; While the high-level features and static typ
 
 # Environment
 
-TODO: Explain what an environment is, template names etc.
+_Some information in this section may be better suited for the Java API guide._
+
+An environment loads templates and prepares them for execution. It also holds the model for global variables. You can use multiple environments in a single program to separate different responsibilities of a program.
+
+Each environment can have its own class name resolver, which crawls specified packages to find out class names. This works like a Java import, but across the environment. There is currently no way to resolve naming conflicts, so be sure to use multiple environments if your project gets too big.
+
+Template names are first requested by the programmer, which means that the environment commonly does not know a template until it is requested. The source loader, which accesses the template source (commonly from the file system), can use the template name to get to the source. The file source loader sees packages as file paths, so the full name `app.example.Test` leads to the file `<root>/app/example/Test.bryg`.
 
 
 # Structure
