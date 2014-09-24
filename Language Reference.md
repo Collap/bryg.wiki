@@ -29,7 +29,7 @@ Template names are first requested by the programmer, which means that the envir
 
 # Structure
 
-A bryg template is a source file (.bryg), which consists of zero or more input parameter declarations, followed by zero or more statements. Before the first statement, all input parameters must be declared.
+A bryg template consists of zero or more input parameter declarations, followed by zero or more statements. Before the first statement, all input parameters must be declared.
 
 ## Input Parameters
 
