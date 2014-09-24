@@ -564,7 +564,33 @@ If you want to call a template at a relative package path, you can use a dot rig
 
 # Coercion
 
+Coercion implicitly converts a value to an other expected type. Coercion can only happen between certain types. Coercion rules in Bryg mostly follow Java rules.
 
+_Currently, coercion is only implemented for binary operators, not for method and function calls. Keep that in mind._
+
+## Primitive Types
+
+* If integer types differ, the values are promoted to long. _This is very much a work in progress._
+* If floating point types differ, the values are promoted to double.
+* A floating point value and an integer value are handled according to these rules:
+  * Long values are always promoted to double values. If the floating point value is a float, it is promoted to double as well.
+  * If the floating point value is a float, the integer value is promoted to float. Otherwise, both values are promoted to double.
+
+Boolean and character values are not subject to coercion. Byte and short count as integers.
+
+### Boxing and Unboxing
+
+When an object is expected, a primitive value is automatically boxed into the corresponding object type.
+
+When a primitive value is expected and a boxed primitive is supplied, the object is automatically unboxed. For example, input parameters are automatically unboxed.
+
+Boxing and unboxing happens in cases where coercion is currently supported. In addition, a primitive argument to a template fragment call is boxed automatically.
+
+## Class Types
+
+An object can be coerced to a superclass or (super-)interface type. 
+
+Currently, this type of coercion is only supported in method calls.
 
 
 # Special Functions
