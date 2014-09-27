@@ -2,7 +2,7 @@ _This is a language reference for bryg 0.2, which is currently in **development*
 
 This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
 
-The reader of this language reference is expected to know Java.
+The reader of this reference is expected to know Java. This document is not a tutorial, it merely describes the features of the language.
 
 
 # Introduction
