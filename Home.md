@@ -1,1 +1,1 @@
-A language reference for bryg v0.2 is coming soon.
+Links to a language reference and roadmap can be found in the side bar on the right.
