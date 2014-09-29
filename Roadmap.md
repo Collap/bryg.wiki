@@ -3,11 +3,36 @@ This roadmap lays out planned features for the next releases. It focuses on new 
 
 ## v0.3
 
+### Template Block Parameter
+
+A template can now accept at most **one** block as a parameter:
+
+    ; Profile.bryg
+    in String name
+    in blk block
+    
+    html
+      head title: \{heading}'s Profile
+      body
+        block
+
+Which can be called like this:
+
+    @Profile(name 'Marco')
+      b: Hi!
+    
+Additionally, `blk` is now considered a keyword.
+
+### Improved Coercion 
+
+Coercion will be implemented for method and function calls, where possible, and the boxing/unboxing of primitives will be improved.
+
+
+## v0.4
+
 ### Fragment Definitions
 
-_This is the defining feature planned for Bryg 0.3._
-
-Fragment functions can be declared in the template. Each fragment can be called from inside and outside the template. Statements outside of fragments still belong to the `render` function. Input parameters outside of fragments are not only the input for the `render` function, but also for all fragment functions. 
+Fragment functions can be declared in the template. Each fragment can be called from inside and outside the template. Statements outside of fragments still belong to the `render` function. Input parameters outside of fragments (called _general parameters_) are not only the input for the `render` function, but also for all fragment functions. 
 
 For example (Welcome.bryg):
 
@@ -19,7 +44,7 @@ For example (Welcome.bryg):
     frag head
       h2 name
 
-In the example above, a fragment function `head` is declared. The fragment can either be called from the template directly, in which case only parameters specific to `head` need to be supplied – the default input parameters are already supplied, or from another template:
+In the example above, a fragment function `head` is declared. The fragment can either be called from the template directly, in which case only parameters specific to `head` need to be supplied – the general input parameters are already supplied, or from another template:
 
     @.Welcome head(name 'Doug')
 
@@ -35,6 +60,22 @@ Fragment functions can declare their own input parameters:
 
 Fragment functions do **not** return a value. Function definitions _may_ be introduced in a later version, but the programmer should consider to keep most of the logic that does not directly affect a view/template outside the template engine.
 
-### Improved Coercion 
+### Omission of Parameter Names in Template Fragment Calls
 
-Coercion will be implemented for method and function calls, where possible, and the boxing/unboxing of primitives will be improved.
+Currently, when calling a template, all arguments must be named:
+
+    @AdditionVisualization(a 12, b 8)
+    
+When the arguments are in the right order (parameters in order of declaration, general before fragment-specific), names can now be omitted:
+
+    @AdditionVisualization(12, 8)
+    
+Note that, for the sake of clarity, the latter is not always the best approach. For example, boolean values should generally be named:
+
+    @Test(debug true)
+    
+instead of
+
+    @Test(true)
+    
+unless the purpose of the parameter is perfectly clear from the template name. 
