@@ -577,7 +577,7 @@ is semantically equivalent to
 
     mut Integer a = 0
     if (flag)
-        a = null
+      a = null
     @Test(a)
     
 with one exception: In the latter example, the variable is still attached to the model. This makes no difference, since `null` equals _undefined_ in the context of models.
