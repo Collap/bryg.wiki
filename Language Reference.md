@@ -508,10 +508,12 @@ A variable declared in the scope can simply be accessed via its name:
 
 There are a few different forms of function calls:
 
-* Method calls are explained in the Access Expressions section.
-* Function calls call a function and possibly yield a value.
-* Block function calls are like function calls, but accept a block as a parameter.
-* Template fragment calls allow to call the `render` function of another template.
+* **Method calls** are explained in the Access Expressions section.
+* **Function calls** call a function and possibly yield a value.
+* **Block function calls** are like function calls, but accept a block as a parameter.
+* **Template fragment calls** allow to call the `render` function of another template.
+
+Arguments of template fragment calls and (block) function calls are allowed to have a **predicate**.
 
 ### Function Calls
 
@@ -560,6 +562,25 @@ If you want to call a template at a relative package path, you can use a dot rig
 
     @.Test()
     @.example.Wall()
+    
+### Argument Predicates
+
+The existence of an argument of a call (except a method call) can be _invalidated_ by an argument predicate. The predicate is a boolean expression. The argument is not passed to the function or template if the predicate is `false`:
+
+    tr(class 'odd' if i % 2 == 1)
+    
+In the case of templates, an argument predicate
+
+    @Test(a if flag) 
+
+is semantically equivalent to
+
+    mut Integer a = 0
+    if (flag)
+        a = null
+    @Test(a)
+    
+with one exception: In the latter example, the variable is still attached to the model. This makes no difference, since `null` equals _undefined_ in the context of models.
 
 
 # Coercion
