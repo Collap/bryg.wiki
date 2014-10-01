@@ -135,6 +135,8 @@ Expressions can be embedded into strings. It is important to distinguish between
 The example above prints the parameter `name`. Invoking the template with the name `Bryg` leads to:
 
     Hello Bryg!
+    
+Due to the way how interpolations are currently parsed, a `}` is not allowed inside an interpolation at all, **including** strings. This should generally not be a problem, but this limitation will be fixed in a future version.
 
 ### Numbers
 
