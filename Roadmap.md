@@ -79,3 +79,10 @@ instead of
     @Test(true)
     
 unless the purpose of the parameter is perfectly clear from the template name. 
+
+
+## Before v1.0
+
+### Improved Error Handling
+
+The lexer, parser and JIT should give adequate information about a failed compilation, with more than one JIT error (currently conveyed with the use of BrygJitExceptions) per compilation.
