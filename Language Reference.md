@@ -1,4 +1,4 @@
-_This is a language reference for bryg 0.2**._
+_This is a language reference for bryg 0.2._
 
 This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
 
