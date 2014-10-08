@@ -9,7 +9,7 @@ A template can now accept at most **one** block as a parameter:
 
     ; Profile.bryg
     in String name
-    in blk block
+    in Block block
     
     html
       head title: \{heading}'s Profile
@@ -21,7 +21,9 @@ Which can be called like this:
     @Profile(name 'Marco')
       b: Hi!
     
-Additionally, `blk` is now considered a keyword.
+The type `Block` is an interface that can be implemented by Java as well, and passed via a Model from outside of bryg. The function that executes the block code is called implicitly.
+
+When a block is defined directly in bryg, it can use the model of the bryg file the block was defined in.
 
 ### Improved Coercion 
 
