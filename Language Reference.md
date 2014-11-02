@@ -1,17 +1,17 @@
-_This is a language reference for bryg 0.2._
+_This is a language reference for bryg 0.3.1._
 
-This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page. 
+This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page.
 
 The reader of this reference is expected to know Java. This document is not a tutorial, it merely describes the features of the language.
 
 
 # Introduction
 
-Bryg is a statically typed language, similar to Java. The type system of bryg is essentially the same as Java's, but types can not be defined in bryg. The first time a template is loaded, the source is parsed with ANTLR and compiled with a custom compiler to JVM bytecode. 
+Bryg is a statically typed language, similar to Java. The type system of bryg is essentially the same as Java's, but types can not be defined in bryg. The first time a template is loaded, the source is parsed with ANTLR and compiled with a custom compiler to JVM bytecode.
 
-Bryg tries to infer types where it can, but due to the limitations of the JVM regarding generic types, this is not always possible. Where types are expected, a type can always be specified by the programmer, either for clarity or to ensure type safety. 
+Bryg tries to infer types where it can, but due to the limitations of the JVM regarding generic types, this is not always possible. Where types are expected, a type can always be specified by the programmer, either for clarity or to ensure type safety.
 
-Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template. 
+Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template.
 
 Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike.
 
@@ -41,7 +41,7 @@ The keyword `in` indicates a parameter. You can substitute that keyword with `op
 
     opt String name
 
-Optional parameters are allowed to be `null`, while mandatory parameters are not. Note that `null` equals _not defined_ in the context of input parameters. 
+Optional parameters are allowed to be `null`, while mandatory parameters are not. Note that `null` equals _not defined_ in the context of input parameters.
 
 Primitive parameters (e.g. `int` or `float`) may not be optional, since they can not be null. If you need optional ones, use their corresponding box types (e.g. `Integer` or `Float`).
 
@@ -51,7 +51,7 @@ A scope determines the existence of a variable declaration.
 
 There is a global scope, which exists in the whole environment, hence across all templates. The template scope exists across the whole template and includes the input parameter variables. Local scopes range across blocks.
 
-Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope. 
+Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope.
 
 Variables overshadow functions when both were declared in the same scope. Otherwise, the normal rules apply.
 
@@ -116,7 +116,7 @@ Note that all whitespaces before the first and after the last letter are trimmed
 
 Multi-line strings are specified with the help of indentation:
 
-    : 
+    :
       This is the first line of the block string.
           This text is indented.
       More text.
@@ -135,20 +135,23 @@ Expressions can be embedded into strings. It is important to distinguish between
 The example above prints the parameter `name`. Invoking the template with the name `Bryg` leads to:
 
     Hello Bryg!
-    
+
 Due to the way how interpolations are currently parsed, a `}` is not allowed inside an interpolation at all, **including** strings. This should generally not be a problem, but this limitation will be fixed in a future version.
 
 ### Numbers
 
 Bryg currently supports integer, float and double literals.
 
-Integers are noted down in decimal form:
+Integers are noted down in decimal form and have the type `int`:
 
     42
 
-There is currently no support for type suffixes, all integers are of the `int` type. This means that currently, integers above 2^31 - 1 can not be represented as a literal. This will be changed in future versions of bryg.
+Long integers have the type `long` and must have an `l` or `L` suffix:
 
-Float literals have the type `float` and must have a `f` or `F` suffix:
+    12468l
+    10000000000L
+
+Float literals have the type `float` and must have an `f` or `F` suffix:
 
     0.5f
     0.66F
@@ -165,7 +168,7 @@ There is no suffix, neither is it allowed to omit the fraction part of the numbe
 
 ### Null
 
-The literal `null` is a reference that points to an non-existent object:
+The literal `null` is a reference that points to a non-existent object:
 
     mut Object a = null
 
@@ -194,7 +197,7 @@ All operators try coercion where applicable.
 Expressions may be grouped with parentheses to override the order of operations:
 
     a * (b + c)
-    
+
 In the example above, `b + c` would be evaluated before `a * (...)`, although the precedence of a multiplication is higher than the precedence of an addition.
 
 ### Order of Operations
@@ -202,7 +205,7 @@ In the example above, `b + c` would be evaluated before `a * (...)`, although th
 Operators are evaluated from left to right in the following order:
 
 * Postfix (`++`, `--`)
-* Prefix (`++`, `--`, `+`, `-`)
+* Prefix (`++`, `--`, `-`)
 * Unary Operator (`~`, `not`)
 * Multiplication/Division/Remainder (`*`, `/`, `%`)
 * Addition/Subtraction (`+`, `-`)
@@ -218,7 +221,7 @@ Operators are evaluated from left to right in the following order:
 * Logical or (`or`)
 * Assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>>=`, `>>=`)
 
-An assignment is evaluated from right to left, but does currently not return a value. 
+An assignment is evaluated from right to left, but does currently not return a value.
 
 ### Increment and Decrement
 
@@ -233,10 +236,8 @@ The postfix operators yield the value of the variable first and operate on it th
     a--         // Yields 6 (Return value before decrement)
     --a         // Yields 4 (Decrement before returning value)
     ++a         // Yields 5 (Increment before returning value)
-    
-### Number prefixes
 
-The `+` prefix indicates that the number is positive, but technically it does nothing.
+### Negation prefix
 
 The `-` prefix negates the numeric expression.
 
@@ -245,9 +246,9 @@ The `-` prefix negates the numeric expression.
 The addition operator (`+`) adds two numeric values together:
 
     5 + 10      // Yields 15
-    
+
 The operator is overloaded to concatenate strings. If one of the two operands is a string, the other operand is converted to a string (internally, with the help of a `StringBuilder` object):
-    
+
     'Hello, ' + name + '!'
 
 The substraction operator (`-`) subtracts the right numeric operand from the left numeric operand:
@@ -257,13 +258,13 @@ The substraction operator (`-`) subtracts the right numeric operand from the lef
 The multiplication operator (`*`) multiplies two numeric values:
 
     5 * 10      // Yields 50
-    
+
 The division operator (`/`) divides the left numeric value by the right numeric value:
 
     20 / 10     // Yields 2
-    5 / 10      // Yields 0, because all operands are integers, 
+    5 / 10      // Yields 0, because all operands are integers,
                 //   and the result is rounded down in this case.
-                
+
 The remainder operator (`%`) computes the remainder of the left operand when divided by the right operand:
 
     5 % 10      // Yields 5
@@ -277,25 +278,25 @@ The bitwise not (`~`) flips all bytes of an integer expression:
 
     val a = 0
     ~a          // Yields 0xFFFFFFFF
-    
+
 The bitwise and (`&`) applies the bitwise AND operation to two integers:
 
     val a = 3
     val b = 2
     a & b       // Yields 0x00000002
-    
+
 The bitwise xor (`^`) applies the bitwise XOR operation to two integers:
 
     val a = 3
     val b = 2
     a ^ b	    // Yields 0x00000001
-    
+
 The bitwise or (`|`) applies the bitwise OR operation to two integers:
 
     val a = 1
     val b = 2
     a | b       // Yields 0x00000003
-    
+
 As bryg is a template language, these operators are probably not frequently used, but they are still included to provide powerful expressions, not streamline them where it is not necessary.
 
 ### Shift Operators
@@ -304,12 +305,12 @@ The left shift operator (`<<`) shifts the left integer operand to the left, by a
 
     val a = 1
     a << 2      // Yields 4
-    
+
 The right signed shift operator (`>>`) shifts the left integer operand to the right, by an amount determined by the right integer operand. Signed means that the sign of the integer is preserved:
 
     val a = -16
     a >> 2      // Yields -4
-    
+
 The right unsigned shift operator (`>>>`) shifts the left integer operand to the right, by an amount determined by the right integer operand. Unsigned means that the sign of the integer is not preserved, which is the contrast to the signed right shift operator:
 
     val a = -16
@@ -322,19 +323,19 @@ All shift operations work according to the respective JVM bytecode instructions.
 The less than or equals operator (`<=`) returns `true` if the left numeric operand is less than or equal the right numeric operand:
 
     1 <= 4      // Yields true
-    
+
 The greater than or equals operator (`>=`) returns `true` if the left numeric operand is greater than or equal the right numeric operand:
 
     1 >= 4      // Yields false
-    
+
 The greater than operator (`>`) returns `true` if the left numeric operand is greater than the right numeric operand:
 
     1 > 4       // Yields false
-    
+
 The less than operator (`<`) returns `true` if the left numeric operand is less than the right numeric operand:
 
     1 < 4       // Yields true
-    
+
 ### Type Test
 
 The `is` operator does the same as the Java `instanceof` operator. It has not been implemented yet.
@@ -357,7 +358,7 @@ The referencial equality operator (`===`) checks whether two references are equa
     in Object a
     in Object b
     a === b     // Yields true if a and b have the same reference, otherwise false
-    
+
 The referencial inequality operator (`!==`) is the same as `not (a === b)`.
 
 ### Logical Operators
@@ -368,74 +369,84 @@ The logical `not` flips a boolean expression:
 
     mut flag = true
     not flag        // Yields false
-    
+
 The logical `and` takes two boolean expressions:
 
     true and false  // Yields false
-    
+
 The `and` operator does not evaluate the right expression if the left expression already yielded `false`.
-    
+
 The logical `or` takes two boolean expressions:
 
     true or false   // Yields true
 
 The `or` operarator does not evaluate the right expression if the left expression already yielded `true`.
-    
+
 ### Assignment
 
 The assignment operator (`=`) assigns the right operand to the left mutable variable or field:
 
     a = 15
     human.age = 55
-    
+
 Assignment operators can not be chained currently, because they do not yield a value. This technically disqualifies them as expressions, but the grammar clearly sees them as expressions. This is a formal issue that will be addressed, but the current state can be seen as working as intended, when not looking too closely.
 
-As listed above in the order of operations, there are a few operators that can be combined with an assignment. In general, 
+As listed above in the order of operations, there are a few operators that can be combined with an assignment. In general,
 
-    a op= b 
-    
+    a op= b
+
 is the same as
 
     a = a op b
-    
+
 Thus `a += b` means
 
     a = a + b
-    
+
 The following operators can be combined with an assignment in this way:
 
 * Arithmetic Operators (`+=`, `-=`, `*=`, `/=`, `%=`)
 * Bitwise Operators (`&=`, `|=`, `^=`)
 * Shift Operators (`<<=`, `>>>=`, `>>=`)
 
+Note that for example the `+=` operator does not behave exactly like the equivalent in Java when it comes to coercion. For example, this Java code is valid:
+
+    int i = 5
+    double d = 37.0
+    i += d
+
+The equivalent code in bryg would not be valid, because we can't cast a `double` down to an `int` implicitly. We believe that coercion rules should behave consistently, regardless of the syntax used, so this is an intentional fix for the inconsistent Java coercion.
+
+
 ## Type Casts
 
 You can cast a value to a different type by using the following syntax:
 
     (Type) value
-    
+
 Note that you do not need to manually cast a value if the compiler does that by coercion already.
-    
+
 You can, for example, cast a long value to an int (which is not covered by coercion):
 
     (int) l
+
 
 ## Control Flow Statements
 
 The conditions and other information are usually enclosed in parentheses:
 
     if (flag) statement
-    
+
 This is the same for all control flow statements. When the statement takes a block, however, the parentheses may be omitted:
 
     if flag
       statement
-      
+
 Although control flow statements can take a statement, to simplify the explanation, we will speak about blocks in both contexts.
 
 ### If-else
 
-An `if` takes a condition and executes its block _if_ the condition is `true`: 
+An `if` takes a condition and executes its block _if_ the condition is `true`:
 
     if not dead
       : Oh, thank god.
@@ -461,17 +472,18 @@ An `each` iterates an `Iterable` (A `List` or a `Map`, for example):
     in List<Person> persons
     each person in persons
       person.alive = false
-       
-It is important to say that the element variable (in the example above `person`) is immutable and bound to the scope of the `each`.
 
-If the element type can not be inferred (which is due to the lack of generic type information at runtime), you need to specify the type:
+It is important to say that the element variable (in the example above `person`) is immutable (but not its fields if it is an object) and bound to the scope of the `each`.
+
+If the element type can not be inferred (which is due to the lack of generic type information at runtime, when bryg templates are compiled), you need to specify the type:
 
     each Boat boat in harbor.boats ()
       boat.sink ()
-    
+
 The type can be specified at any time, and is then checked against the inferred type if possible.
 
 Arrays are currently not supported in bryg.
+
 
 ## Variable Declarations
 
@@ -481,7 +493,7 @@ Variables need to be declared with either `mut`, which makes the variable mutabl
     mut b = 5
     a += b      // Illegal, as a is immutable
     b += a      // Legal, as b is mutable
-    
+
 However, if a variable with an object type is immutable, only the reference is immutable, non-final fields of the object can still be changed.
 
 A variable declaration needs a name, which must be a valid identifier. The variable is then declared in the current scope under said name.
@@ -489,8 +501,10 @@ A variable declaration needs a name, which must be a valid identifier. The varia
 You can specify a type. This is necessary when a type can not be inferred from the expression, but specifying a type can also be beneficial to type safety, as the specified and inferred type are checked for compatibility, if both are available:
 
     val Object obj = 0     // This throws an error, because int is not compatible with Object
+                           // This is possible in Java (through boxing) and may be allowed in bryg in the future as well.
 
 To allow the compiler to infer a type, you can initialize the variable directly. **Currently**, this is mandatory, as default values are not implemented yet. In the **future**, this will still be mandatory for immutable variables and variables with types that do not have a default value (such as objects without a 0-parameter constructor).
+
 
 ## Access Expressions
 
@@ -499,12 +513,18 @@ When invoking a method on or using a field of an object, you need to _access_ th
     map.put (person.name, person)
     val size = map.size ()
 
+The executed method is selected in two steps:
+1. A method is searched that exactly matches the signature of the requested methods (name and argument types).
+2. A method with the same name, but parameter types that can be reached by argument coercion is searched. If two or more possible methods are found, an ambiguity error is thrown.
+
+
 ## Variable Expressions
 
 A variable declared in the scope can simply be accessed via its name:
 
     val answer = 42
     : The answer is \{answer}.
+
 
 ## Function Calls
 
@@ -513,7 +533,7 @@ There are a few different forms of function calls:
 * **Method calls** are explained in the Access Expressions section.
 * **Function calls** call a function and possibly yield a value.
 * **Block function calls** are like function calls, but accept a block as a parameter.
-* **Template fragment calls** allow to call the `render` function of another template.
+* **Template fragment calls** allow to call other templates and closures.
 
 Arguments of template fragment calls and (block) function calls are allowed to have a **predicate**.
 
@@ -524,19 +544,19 @@ Currently, only special functions can be called with bryg function calls. Java m
 Function calls in bryg are not required to have parentheses if they take no arguments:
 
     br
-    
+
 In this example, `br` could be a variable or a function. If `br` is both a function and a variable, the variable supercedes the function.
 
 Arguments may be named, which is important in regards to _special functions_:
 
     section(id 'content', class 'orange-box')
-    
-Note that the argument name and the argument are simply separated by a space. 
+
+Note that the argument name and the argument are simply separated by a space.
 
 Argument names are allowed to have hyphens:
 
     meta(http-equiv 'Content-Type', content 'text/html; charset=UTF-8')
-    
+
 This is mandatory to support all HTML attributes, such as `http-equiv` and `data-*`.
 
 ### Block Function Calls
@@ -545,7 +565,7 @@ Bryg function calls may take a block as an argument:
 
     section(id 'content')
       b: Hi!
-          
+
 In the example above, both functions (`section`, `b`) take a block as an argument. Note that the `b` function call takes the block on the same line.
 
 ### Template Fragment Calls
@@ -553,27 +573,45 @@ In the example above, both functions (`section`, `b`) take a block as an argumen
 Other templates in the same environment can be called with a template fragment call:
 
     @functions.Iterate(name 'test', n 30)
-    
-The `@` is an indicator to the compiler that a template fragment follows. The `@` is followed by the full name of the template. All arguments must be named, but the order is not important. 
 
-Unnamed arguments are currently not supported, because of the way how templates are compiled. Since every template is compiled individually, and there is no meta information about the parameters, it is not possible to infer the name of a parameter from the order in the fragment call. This will be changed in the future, because the redundancy is very annoying.
+The `@` is an indicator to the compiler that a template fragment follows. The `@` is followed by the full name of the template. All arguments must be named, but the order is not important.
 
-_The following feature is planned for v0.2, but not yet implemented:_
+Unnamed arguments are currently not supported, but will be supported in the future.
 
 If you want to call a template at a relative package path, you can use a dot right after the `@`. For example, we might have templates called `app.App`, `app.Test` and `app.example.Wall`. You can call the last two from `app.App` like this:
 
     @.Test()
     @.example.Wall()
-    
+
+#### Closures
+
+Closure variables can be called with template fragment calls. Take the following template (`Test`):
+
+    in Closure closure
+    @closure (name 'Marco')
+
+We can call the template and pass a closure:
+
+    in String place
+    @Test
+      in String name
+      : Greetings from \{place}, \{name}.
+
+When a closure is defined like this, bryg searches for **one** `Closure` input parameter of the template that is called and passes it to this parameter. It is _not_ possible to define more than one closure per template call. Closures can not take a closure parameter (_This will probably be allowed in the future_).
+
+A closure can have input parameters like a template, but it can also capture variables declared outside the closure. Captured variables are immutable to discourage changing them to no effect outside the closure.
+
+When a closure captures a variable, it is copied to the closure's scope. Objects are not cloned, so changing an object's state in the closure will have effect on the same object outside the closure, since only the reference is copied.
+
 ### Argument Predicates
 
 The existence of an argument of a call (except a method call) can be _invalidated_ by an argument predicate. The predicate is a boolean expression. The argument is not passed to the function or template if the predicate is `false`:
 
     tr(class 'odd' if i % 2 == 1)
-    
+
 In the case of templates, an argument predicate
 
-    @Test(a if flag) 
+    @Test(a if flag)
 
 is semantically equivalent to
 
@@ -581,21 +619,19 @@ is semantically equivalent to
     if (flag)
       a = null
     @Test(a)
-    
+
 with one exception: In the latter example, the variable is still attached to the model. This makes no difference, since `null` equals _undefined_ in the context of models.
 
 
 # Coercion
 
-Coercion implicitly converts a value to an other expected type. Coercion can only happen between certain types. Coercion rules in Bryg mostly follow Java rules.
-
-_Currently, coercion is only implemented for binary operators, not for method and function calls. Keep that in mind._
+Coercion implicitly converts a value to a different expected type. Coercion can only happen between certain types. Coercion rules in Bryg mostly follow Java rules.
 
 ## Primitive Types
 
 Boolean and character values are not subject to coercion. Byte and short count as integers.
 
-* If integer types differ, the values are promoted to long. _This is very much a work in progress._
+* If integer types differ, the values are promoted to long if at least one type is long, otherwise to int.
 * If floating point types differ, the values are promoted to double.
 * A floating point value and an integer value are handled according to these rules:
   * Long values are always promoted to double values. If the floating point value is a float, it is promoted to double as well.
@@ -607,11 +643,11 @@ When an object is expected, a primitive value is automatically boxed into the co
 
 When a primitive value is expected and a boxed primitive is supplied, the object is automatically unboxed. For example, input parameters are automatically unboxed.
 
-Boxing and unboxing happens in cases where coercion is currently supported. In addition, a primitive argument to a template fragment call is boxed automatically.
+Boxing and unboxing happens in cases where coercion is currently supported.
 
 ## Class Types
 
-An object can be coerced to a superclass or (super-)interface type. 
+An object can be coerced to a superclass or (super-)interface type.
 
 Currently, this type of coercion is only supported in method calls.
 

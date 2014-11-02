@@ -1,45 +1,16 @@
 This roadmap lays out planned features for the next releases. It focuses on new features, so it is not a detailed TODO list.
 
 
-## v0.3
-
-### Template Block Parameter
-
-A template can now accept at most **one** block as a parameter:
-
-    ; Profile.bryg
-    in String name
-    in Block block
-    
-    html
-      head title: \{heading}'s Profile
-      body
-        block
-
-Which can be called like this:
-
-    @Profile(name 'Marco')
-      b: Hi!
-    
-The type `Block` is an interface that can be implemented by Java as well, and passed via a Model from outside of bryg. The function that executes the block code is called implicitly.
-
-When a block is defined directly in bryg, it can use the model of the bryg file the block was defined in.
-
-### Improved Coercion 
-
-Coercion will be implemented for method and function calls, where possible, and the boxing/unboxing of primitives will be improved.
-
-
 ## v0.4
 
 ### Fragment Definitions
 
-Fragment functions can be declared in the template. Each fragment can be called from inside and outside the template. Statements outside of fragments still belong to the `render` function. Input parameters outside of fragments (called _general parameters_) are not only the input for the `render` function, but also for all fragment functions. 
+Fragment functions can be declared in the template. Each fragment can be called from inside and outside the template. Statements outside of fragments still belong to the `render` function. Input parameters outside of fragments (called _general parameters_) are not only the input for the `render` function, but also for all fragment functions.
 
 For example (Welcome.bryg):
 
     in String name
-    
+
     head()
     : Welcome, \{name}!
 
@@ -67,20 +38,20 @@ Fragment functions do **not** return a value. Function definitions _may_ be intr
 Currently, when calling a template, all arguments must be named:
 
     @AdditionVisualization(a 12, b 8)
-    
+
 When the arguments are in the right order (parameters in order of declaration, general before fragment-specific), names can now be omitted:
 
     @AdditionVisualization(12, 8)
-    
+
 Note that, for the sake of clarity, the latter is not always the best approach. For example, boolean values should generally be named:
 
     @Test(debug true)
-    
+
 instead of
 
     @Test(true)
-    
-unless the purpose of the parameter is perfectly clear from the template name. 
+
+unless the purpose of the parameter is perfectly clear from the template name.
 
 
 ## Before v1.0
