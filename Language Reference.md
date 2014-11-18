@@ -1,4 +1,4 @@
-_This is a language reference for bryg 0.3.1._
+_This is a language reference for bryg 0.4. It has not been fully edited for the current version._
 
 This reference explains the bryg template language for the JVM and only touches on the Java API briefly. The latter will be explained in detail on another page.
 
@@ -11,9 +11,9 @@ Bryg is a statically typed language, similar to Java. The type system of bryg is
 
 Bryg tries to infer types where it can, but due to the limitations of the JVM regarding generic types, this is not always possible. Where types are expected, a type can always be specified by the programmer, either for clarity or to ensure type safety.
 
-Bryg does not have function declarations - yet. The source is compiled and results in a function called _render_, which can then be called through the API. This API call is **dynamically typed**, which was inevitable, since the code that calls the _render_ function is compiled before the template.
+A template consists of (possibly multiple) fragments, which are functions that can be called from bryg code or through the Java API. This API call is **dynamically typed**, which was inevitable, since the code that calls the fragment functions is compiled before the template.
 
-Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike.
+Bryg is mainly a template language; While the high-level features and static type system might suggest otherwise, it is not intended for purposes not linked to text generation. Additionally, while bryg is designed to be used to generate other text than HTML, in its current state it is intended to produce HTML and this language reference reflects that in examples and text alike. This does **not** mean that bryg is a markup language: It is a programming language first, with syntax and semantics that allow easy and intuitive text generation.
 
 
 # Environment
@@ -24,12 +24,16 @@ An environment loads templates and prepares them for execution. It also holds th
 
 Each environment can have its own class name resolver, which crawls specified packages to find out class names. This works like a Java import, but across the environment. There is currently no way to resolve naming conflicts, so be sure to use multiple environments if your project gets too big.
 
-Template names are first requested by the programmer, which means that the environment commonly does not know a template until it is requested. The source loader, which accesses the template source (commonly from the file system), can use the template name to get to the source. The file source loader sees packages as file paths, so the full name `app.example.Test` leads to the file `<root>/app/example/Test.bryg`.
+Template names are first requested by the programmer, which means that the environment commonly does not know a template until it is requested (or referenced from another template). The source loader, which accesses the template source (commonly from the file system), can use the template name to get to the source. The file source loader sees packages as file paths, so for example the full name `app.example.Test` leads to the file `<root>/app/example/Test.bryg`.
 
 
 # Structure
 
-A bryg template consists of zero or more input parameter declarations, followed by zero or more statements. Before the first statement, all input parameters must be declared.
+A bryg template consists of:
+
+* Zero or more input parameter declarations, which are called the _general parameters_.
+* Followed by zero or more statements, which are the statements of the `render` fragment. The `render` fragment is **always** defined.
+* Followed by zero or more fragment definitions.
 
 ## Input Parameters
 
@@ -45,11 +49,28 @@ Optional parameters are allowed to be `null`, while mandatory parameters are not
 
 Primitive parameters (e.g. `int` or `float`) may not be optional, since they can not be null. If you need optional ones, use their corresponding box types (e.g. `Integer` or `Float`).
 
+## Fragments
+
+A fragment is a callable function of a template. You can define zero or more fragments per template:
+
+    frag heading
+      h1: Hello Fragment
+
+A fragment can also specify input parameters:
+
+    frag heading
+      in String name
+      h1: Hello \{name}
+
+It should be clarified here that fragments **do not** return any value.
+
+Fragments can be called via template fragment calls. From Java, they are called via the _Unit.call_ method.
+
 ## Scopes
 
 A scope determines the existence of a variable declaration.
 
-There is a global scope, which exists in the whole environment, hence across all templates. The template scope exists across the whole template and includes the input parameter variables. Local scopes range across blocks.
+There is a global scope, which exists in the whole environment, hence across all templates. The template scope exists across the whole template and includes the general parameter variables. Local scopes range across blocks.
 
 Every scope, except the global scope, has a parent, which is the scope it was created in. A local scope may have the template scope as a parent, or another local scope. Declaring a variable in a scope, while the variable is already declared in a parent scope, overshadows the parent scope's variable for the duration of the current scope.
 
@@ -80,8 +101,8 @@ There are different kinds of statements, which have different purposes:
   * Each
   They are explained below.
 * Variable declarations allow to declare a variable.
-* Block function calls, which take a block as an additional parameter. Currently, only special functions can be called with a block, as Java does not support this feature and you can not declare functions in bryg. Calls to other bryg templates do not accept a block either.
-* Template fragment calls, which allow to call other templates from bryg.
+* Block function calls, which take a block as an additional parameter. Currently, only special functions can be called with a block, as Java does not support this feature and you can not declare functions in bryg.
+* Template fragment calls, which allow to call other templates and closures from bryg.
 
 Each kind is explained in detail below.
 
@@ -140,7 +161,7 @@ Due to the way how interpolations are currently parsed, a `}` is not allowed ins
 
 ### Numbers
 
-Bryg currently supports integer, float and double literals.
+Bryg supports integer, float and double literals.
 
 Integers are noted down in decimal form and have the type `int`:
 
@@ -189,6 +210,8 @@ Most operators are like their Java counterparts, so if you work with Java regula
 * The `instanceof` operator has been renamed to `is`.
 * The `!`, `&&` and `||` operators have been renamed to `not`, `and` and `or`, respectively.
 * References are compared with `===` and `!==`, using the (value) equality operators `==` and `!=` on objects calls the `equals(Object o)` method of the **left operand**.
+* The unary `+` operator has been removed.
+* The unary `-` needs to be enclosed in parentheses.
 
 All operators try coercion where applicable.
 
@@ -239,7 +262,11 @@ The postfix operators yield the value of the variable first and operate on it th
 
 ### Negation prefix
 
-The `-` prefix negates the numeric expression.
+The `-` prefix negates a numeric expression. In contrast to Java, a negation has to be enclosed in parentheses:
+
+    val b = (-1) * a
+
+This design decision was made to [circumvent serious ambiguities](http://pennekamp.me/2014/11/18/negative-ambiguities.html).
 
 ### Arithmetic
 
@@ -247,7 +274,7 @@ The addition operator (`+`) adds two numeric values together:
 
     5 + 10      // Yields 15
 
-The operator is overloaded to concatenate strings. If one of the two operands is a string, the other operand is converted to a string (internally, with the help of a `StringBuilder` object):
+The operator is overloaded to concatenate Strings. If one of the two operands is a String, the other operand is converted to a String (internally, with the help of a `StringBuilder` object):
 
     'Hello, ' + name + '!'
 
@@ -365,7 +392,7 @@ The referencial inequality operator (`!==`) is the same as `not (a === b)`.
 
 Logical operators are lexically keywords, in contrast to other operators. This was chosen to distinguish these operators further.
 
-The logical `not` flips a boolean expression:
+The logical `not` inverts a boolean expression:
 
     mut flag = true
     not flag        // Yields false
@@ -389,7 +416,7 @@ The assignment operator (`=`) assigns the right operand to the left mutable vari
     a = 15
     human.age = 55
 
-Assignment operators can not be chained currently, because they do not yield a value. This technically disqualifies them as expressions, but the grammar clearly sees them as expressions. This is a formal issue that will be addressed, but the current state can be seen as working as intended, when not looking too closely.
+Assignment operators can not be chained, because they do not yield a value. This technically disqualifies them as expressions, but the grammar clearly sees them as expressions. This is a formal issue that will be addressed, but the current state can be seen as working as intended, when not looking too closely.
 
 As listed above in the order of operations, there are a few operators that can be combined with an assignment. In general,
 
@@ -446,7 +473,7 @@ Although control flow statements can take a statement, to simplify the explanati
 
 ### If-else
 
-An `if` takes a condition and executes its block _if_ the condition is `true`:
+An `if` takes a condition and executes its block _if_ the condition is true:
 
     if not dead
       : Oh, thank god.
@@ -460,7 +487,7 @@ Otherwise, an optional `else` block will be executed:
 
 ### While
 
-A `while` executes its block _while_ a condition is `true`:
+A `while` executes its block _while_ a condition is true:
 
     while n > 1
       n /= 2
@@ -539,7 +566,7 @@ Arguments of template fragment calls and (block) function calls are allowed to h
 
 ### Function Calls
 
-Currently, only special functions can be called with bryg function calls. Java methods must be called with an access expression.
+Only special functions can be called with bryg function calls. Java methods must be called with an access expression.
 
 Function calls in bryg are not required to have parentheses if they take no arguments:
 
@@ -561,34 +588,46 @@ This is mandatory to support all HTML attributes, such as `http-equiv` and `data
 
 ### Block Function Calls
 
-Bryg function calls may take a block as an argument:
+Bryg function calls may take a block or a statement as an argument:
 
     section(id 'content')
       b: Hi!
 
-In the example above, both functions (`section`, `b`) take a block as an argument. Note that the `b` function call takes the block on the same line.
+In the example above, both functions (`section`, `b`) take a block or statement as an argument. Note that the `b` function call takes the a statement instead of a block.
 
 ### Template Fragment Calls
 
 Other templates in the same environment can be called with a template fragment call:
 
-    @functions.Iterate(name 'test', n 30)
+    @functions.Iterate (name 'test', n 30)
 
-The `@` is an indicator to the compiler that a template fragment follows. The `@` is followed by the full name of the template. All arguments must be named, but the order is not important.
-
-Unnamed arguments are currently not supported, but will be supported in the future.
+The `@` is an indicator to the compiler that a template fragment follows. The `@` is followed by the full name of the template and possibly a fragment name. In this case, the `render` fragment is called as the default fragment of the template.
 
 If you want to call a template at a relative package path, you can use a dot right after the `@`. For example, we might have templates called `app.App`, `app.Test` and `app.example.Wall`. You can call the last two from `app.App` like this:
 
-    @.Test()
-    @.example.Wall()
+    @.Test ()
+    @.example.Wall ()
+
+If another fragment should be called, you can specify its name:
+
+    @Arithmetic add (1, 5)
+
+Arguments may be named, but this is not required, as you can see in the example immediately above. If all arguments are named, the order of arguments is not important. If at least one argument is unnamed, all arguments have to be passed in the order in which the parameters are declared. The programmer should decide whether a name should be specified or not, if the choice is given by the compiler. Generally, we recommend specifying the name for boolean arguments.
+
+An external fragment call (which calls a fragment outside the current template) needs to both supply general arguments and (fragment-specific) arguments. The `render` fragment only expects general arguments, if there are any. An internal fragment call does not need to supply general arguments, as they have been set at that point. An internal fragment call from a closure calls a fragment of the template the closure was defined in. An internal fragment call looks like this:
+
+    @heading ('Hello World')
+
+If there is a variable defined with the same name as the fragment and Closure as a type, the variable is preferred. Variables with an other type than Closure **do not** supercede fragment functions with the same name.
 
 #### Closures
 
-Closure variables can be called with template fragment calls. Take the following template (`Test`):
+Closure variables can be called with the same syntax. Take the following template (`Test`):
 
     in Closure closure
     @closure (name 'Marco')
+
+In contrast to normal fragment calls, all arguments to a closure need to be named.
 
 We can call the template and pass a closure:
 
@@ -611,14 +650,14 @@ The existence of an argument of a call (except a method call) can be _invalidate
 
 In the case of templates, an argument predicate
 
-    @Test(a if flag)
+    @Test (a if flag)
 
 is semantically equivalent to
 
     mut Integer a = 0
     if (flag)
       a = null
-    @Test(a)
+    @Test (a)
 
 with one exception: In the latter example, the variable is still attached to the model. This makes no difference, since `null` equals _undefined_ in the context of models.
 
@@ -682,6 +721,7 @@ The following keywords are currently defined in bryg:
 * each
 * else
 * false
+* frag
 * if
 * in
 * is
