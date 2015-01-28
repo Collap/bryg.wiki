@@ -4,6 +4,10 @@ This roadmap lays out planned features for the next releases. It focuses on new 
 
 _Coming soon._
 
+## v0.6
+
+* Default values for input parameters and template fields.
+
 ## Before v1.0
 
 ### Improved Error Handling
